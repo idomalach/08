@@ -1,0 +1,96 @@
+Smart Ballot Station - Tinkercad simulation run, 16.11.2026
+Design: "Smart Ballot Station - ARD" (https://www.tinkercad.com/things/4JMInBIJJu5/editel)
+Serial Monitor output from the run. Tinkercad keeps only the last 1000 characters,
+so "..." marks lines that were not captured. Lines in parentheses and "(x5 ...)"
+are notes added afterwards, not program output.
+
+=== Smart Ballot Station (simulation) ===
+Assigned voters: 1234, 2345, 3456
+Valid single ballot: 4.0 - 8.0 g
+[1.2s] State: IDLE
+
+--- Scenario 1: valid vote (ID 1234, 6.0 g, envelope cuts the beam) ---
+[216.1s] State: IDLE -> ENTER_ID
+[216.3s] ID digits: 1
+[217.2s] ID digits: 12
+[218.3s] ID digits: 123
+[219.3s] ID digits: 1234
+[221.5s] ID 1234 approved
+[221.5s] State: ENTER_ID -> WAIT_ENVELOPE
+[231.3s] Envelope weight: 6.0 g -> valid single ballot
+[231.3s] State: WAIT_ENVELOPE -> SLOT_OPEN
+[231.3s] Box sensor light level: 54 - WARNING: beam already blocked, check the box sensor
+         (the LDR starts dark in Tinkercad; it was set to bright and then back to dark)
+[252.7s] Envelope cut the beam in the box - vote recorded for ID 1234
+[252.7s] Totals: valid=1, invalid=0, voters done 1/3
+[252.7s] State: SLOT_OPEN -> CLOSING
+[254.8s] State: CLOSING -> THANK_YOU
+[257.8s] State: THANK_YOU -> IDLE
+
+--- Scenario 2: same voter again ---
+[274.9s] State: IDLE -> ENTER_ID
+[275.1s] ID digits: 1
+[276.0s] ID digits: 12
+[277.0s] ID digits: 123
+[278.0s] ID digits: 1234
+[279.0s] ID 1234 has already voted
+[279.0s] State: ENTER_ID -> ALREADY_VOTED
+[294.3s] Remote key ignored in this state   (x5, keys pressed while waiting for the secretary)
+[313.6s] Secretary pressed RESET
+[313.6s] State: ALREADY_VOTED -> IDLE
+
+--- Scenario 3: ID not on the list ---
+[326.0s] State: IDLE -> ENTER_ID
+[326.1s] ID digits: 5
+[327.0s] ID digits: 55
+[328.0s] ID digits: 555
+[329.1s] ID digits: 5555
+[330.1s] ID 5555 is not assigned to this station
+[330.1s] State: ENTER_ID -> NOT_ASSIGNED
+[333.1s] State: NOT_ASSIGNED -> IDLE
+
+--- Scenario 4: gate opened, envelope never entered (ID 2345) ---
+...
+[351.9s] ID 2345 approved
+[351.9s] State: ENTER_ID -> WAIT_ENVELOPE
+[352.9s] Envelope weight: 6.0 g -> valid single ballot
+[352.9s] State: WAIT_ENVELOPE -> SLOT_OPEN
+[353.0s] Box sensor light level: 974 (beam clear)
+[383.0s] Envelope did not enter the box within 30 s - vote NOT recorded
+[383.0s] State: SLOT_OPEN -> TIMEOUT
+[407.6s] Secretary pressed RESET
+[407.6s] State: TIMEOUT -> IDLE
+
+--- Scenario 5: too heavy (ID 2345 again, 19.2 g) ---
+...
+[419.8s] ID digits: 2
+[420.7s] ID digits: 23
+[421.7s] ID digits: 234
+[422.8s] ID digits: 2345
+[423.7s] ID 2345 approved
+[423.8s] State: ENTER_ID -> WAIT_ENVELOPE
+[424.8s] Envelope weight: 19.2 g -> too heavy (more than one ballot?)
+[424.8s] Totals: valid=1, invalid=1, voters done 2/3
+[424.8s] State: WAIT_ENVELOPE -> INVALID_BALLOT
+[444.2s] Secretary pressed RESET
+[444.2s] State: INVALID_BALLOT -> IDLE
+
+--- Scenario 6: delete a digit, OK before 4 digits ---
+[446.6s] State: IDLE -> ENTER_ID
+[446.8s] ID digits: 3
+[447.6s] ID digits: 34
+[448.7s] Digit deleted, ID digits: 3
+[449.8s] OK pressed before 4 digits were typed
+[451.0s] ID digits: 34
+[452.1s] ID digits: 345
+[453.1s] ID digits: 3456
+[454.1s] ID 3456 approved
+[454.1s] State: ENTER_ID -> WAIT_ENVELOPE
+[455.1s] Envelope weight: 19.2 g -> too heavy (more than one ballot?)
+[455.1s] Totals: valid=1, invalid=2, voters done 3/3
+[455.2s] State: WAIT_ENVELOPE -> INVALID_BALLOT
+[455.4s] Secretary pressed RESET
+[455.4s] State: INVALID_BALLOT -> IDLE
+
+Box sensor calibration in the simulation: beam clear = 974, beam blocked = 54,
+threshold BEAM_BLOCKED_LEVEL = 300.
