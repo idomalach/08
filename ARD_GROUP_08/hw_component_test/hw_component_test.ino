@@ -22,9 +22,10 @@
  *    <grams>  e.g. 100 - a known weight of 100 g is on the scale now; prints
  *             the calibration factor to copy into HX711_CALIBRATION
  *    o / c    open / close the gate (check direction and SERVO_MOVE_MS)
- *    m        light test for one lighting condition (report table 4): 5 s beam
- *             clear, 5 s envelope held in the beam, 30 s for dropping 5 slips.
- *             Prints one RESULT line: clear and held ranges, gap, slips detected.
+ *    m        light test for one lighting condition (report table 4): beam clear
+ *             with the gate closed, the gate opens (readings while it turns),
+ *             beam clear with the gate open, 30 s for dropping 5 slips, then the
+ *             gate closes. Prints one RESULT line.
  *
  *  Pins and servo settings are the same as in ballot_station_hw.
  *  LDR module: connect AO to A2; DO to D3 (only for this test, to see both).
@@ -58,8 +59,8 @@
 #define SERVO_OPEN_ANGLE    90
 
 #define PRINT_PERIOD_MS     500
-#define BEAM_BLOCKED_LEVEL  635   // same threshold as in ballot_station_hw
-#define BEAM_REARM_LEVEL    615   // a new slip is counted only after the reading fell below this
+#define BEAM_BLOCKED_LEVEL  615   // same threshold as in ballot_station_hw
+#define BEAM_REARM_LEVEL    600   // a new slip is counted only after the reading fell below this
 
 int ldrPeak = 0;   // highest AO since the last line (on the kit module darker = higher)
 
@@ -214,20 +215,26 @@ void measureBeam(unsigned long ms, int &lowest, int &highest) {
   }
 }
 
-// Guided test of the beam in one lighting condition (report table 4)
+// Guided test of the beam in one lighting condition (report table 4).
+// The gate opens so the slips can go in, and the readings it causes are measured too.
 void runLightTest() {
-  int clearLow, clearHigh, heldLow, heldHigh;
-  Serial.println(F("LIGHT TEST 1/3: keep the beam clear (5 s)"));
-  measureBeam(5000, clearLow, clearHigh);
+  int closedLow, closedHigh, moveLow, moveHigh, settleLow, settleHigh, openLow, openHigh;
+  Serial.println(F("LIGHT TEST 1/3: gate closed, beam clear (5 s)"));
+  measureBeam(5000, closedLow, closedHigh);
 
-  Serial.println(F("LIGHT TEST 2/3: hold an envelope in the beam now (starts in 3 s, lasts 5 s)"));
-  delay(3000);
-  measureBeam(5000, heldLow, heldHigh);
+  Serial.println(F("LIGHT TEST 2/3: the gate opens, then beam clear with the gate open (6 s)"));
+  gateServo.write(SERVO_CONTINUOUS ? SERVO_SPEED_OPEN : SERVO_OPEN_ANGLE);
+  measureBeam(SERVO_MOVE_MS, moveLow, moveHigh);       // while the servo turns
+  if (SERVO_CONTINUOUS) gateServo.write(SERVO_STOP);
+  measureBeam(500, settleLow, settleHigh);             // the half second the main program ignores
+  if (settleLow < moveLow) moveLow = settleLow;
+  if (settleHigh > moveHigh) moveHigh = settleHigh;
+  measureBeam(5000, openLow, openHigh);
 
-  Serial.println(F("LIGHT TEST 3/3: remove the envelope and drop 5 slips through the slot, one at a time (30 s)"));
-  delay(2000);
+  Serial.println(F("LIGHT TEST 3/3: drop 5 slips through the slot, one at a time, along the whole slot (30 s)"));
   int detected = 0;
   int peak = 0;
+  int lowestPeak = 1023;
   bool blocked = false;
   String peaks = "";
   unsigned long start = millis();
@@ -242,17 +249,22 @@ void runLightTest() {
       if (ao < BEAM_REARM_LEVEL) {                    // beam clear again: ready for the next slip
         blocked = false;
         peaks += String(peak) + " ";
+        if (peak < lowestPeak) lowestPeak = peak;
       }
     }
   }
   if (blocked) peaks += String(peak) + " (still blocked) ";
+  moveGate(false);
+  Serial.println(F("Gate closed"));
 
-  Serial.print(F("RESULT clear "));
-  Serial.print(clearLow);  Serial.print(F("-"));  Serial.print(clearHigh);
-  Serial.print(F(" | held "));
-  Serial.print(heldLow);   Serial.print(F("-"));  Serial.print(heldHigh);
-  Serial.print(F(" | gap "));
-  Serial.print(heldLow - clearHigh);
+  Serial.print(F("RESULT clear closed "));
+  Serial.print(closedLow); Serial.print(F("-")); Serial.print(closedHigh);
+  Serial.print(F(" | clear open "));
+  Serial.print(openLow);   Serial.print(F("-")); Serial.print(openHigh);
+  Serial.print(F(" | while opening "));
+  Serial.print(moveLow);   Serial.print(F("-")); Serial.print(moveHigh);
+  Serial.print(F(" | gap (weakest slip - open) "));
+  Serial.print(detected > 0 ? lowestPeak - openHigh : 0);
   Serial.print(F(" | slips detected "));
   Serial.print(detected);
   Serial.print(F(" | peaks "));

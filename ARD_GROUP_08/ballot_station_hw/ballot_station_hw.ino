@@ -64,9 +64,9 @@
 #define BALLOT_MAX_GRAMS    8.0
 #define BEAM_USE_DIGITAL    false   // false: module AO -> A2 (analog), true: module DO -> A2
 #define BEAM_DARK_IS_HIGH   true    // on the kit module darker = higher AO reading / DO HIGH
-#define BEAM_BLOCKED_LEVEL  635     // analog only: a reading past this = beam cut. Measured 18.11 in the box
-                                    // (white and green LEDs): clear 577-603, envelope held 730-795,
-                                    // falling slips peak 669-719. 635 is halfway between 603 and 669.
+#define BEAM_BLOCKED_LEVEL  615     // analog only: a reading past this = beam cut. Measured 19.11 in the box,
+                                    // 4 lighting conditions: clear with the gate open 569-584, detected
+                                    // falling slips peak 652-760. 615 sits about 30 above the open level.
 #define BEAM_SETTLE_MS      500     // the beam is ignored this long after the gate stops: the servo's
                                     // current dims the beam LEDs (readings jumped to 633-699 meanwhile)
 #define SERVO_CONTINUOUS    true    // the kit servo ("360") turns continuously
