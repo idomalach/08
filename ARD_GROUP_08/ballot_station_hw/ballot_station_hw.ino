@@ -73,7 +73,7 @@
 #define SERVO_STOP          90      // continuous servo: value that stops it
 #define SERVO_SPEED_OPEN    60      // continuous servo: direction and speed to open
 #define SERVO_SPEED_CLOSE   120     // continuous servo: direction and speed to close
-#define SERVO_MOVE_MS       350     // continuous servo: run time for a quarter turn
+#define SERVO_MOVE_MS       600     // continuous servo: run time for a quarter turn
 #define SERVO_CLOSED_ANGLE  0       // positional (180 degree) servo angles
 #define SERVO_OPEN_ANGLE    90
 

@@ -22,9 +22,11 @@
  *    <grams>  e.g. 100 - a known weight of 100 g is on the scale now; prints
  *             the calibration factor to copy into HX711_CALIBRATION
  *    o / c    open / close the gate (check direction and SERVO_MOVE_MS)
+ *    s<ms>    set the gate's turn time for o, c and m, e.g. s500. Try values until
+ *             the open rod hangs straight down, then copy it into SERVO_MOVE_MS
  *    m        light test for one lighting condition (report table 4): beam clear
  *             with the gate closed, the gate opens (readings while it turns),
- *             beam clear with the gate open, 30 s for dropping 5 slips, then the
+ *             beam clear with the gate open, 20 s for dropping 5 slips, then the
  *             gate closes. Prints one RESULT line.
  *
  *  Pins and servo settings are the same as in ballot_station_hw.
@@ -54,7 +56,7 @@
 #define SERVO_STOP          90
 #define SERVO_SPEED_OPEN    60
 #define SERVO_SPEED_CLOSE   120
-#define SERVO_MOVE_MS       350
+#define SERVO_MOVE_MS       600
 #define SERVO_CLOSED_ANGLE  0
 #define SERVO_OPEN_ANGLE    90
 
@@ -62,6 +64,7 @@
 #define BEAM_BLOCKED_LEVEL  615   // same threshold as in ballot_station_hw
 #define BEAM_REARM_LEVEL    600   // a new slip is counted only after the reading fell below this
 
+unsigned long servoMoveMs = SERVO_MOVE_MS;   // gate turn time, can be changed with the s command
 int ldrPeak = 0;   // highest AO since the last line (on the kit module darker = higher)
 
 LiquidCrystal_I2C lcd(0x27, 16, 2);
@@ -188,6 +191,11 @@ void handleSerialCommand() {
     Serial.println(F("Gate closed"));
   } else if (line == "m") {
     runLightTest();
+  } else if (line.startsWith("s")) {
+    servoMoveMs = line.substring(1).toInt();
+    Serial.print(F("Gate turn time = "));
+    Serial.print(servoMoveMs);
+    Serial.println(F(" ms (when it looks right, copy it into SERVO_MOVE_MS in both programs)"));
   } else {
     float knownGrams = line.toFloat();
     if (knownGrams <= 0) {
@@ -224,21 +232,21 @@ void runLightTest() {
 
   Serial.println(F("LIGHT TEST 2/3: the gate opens, then beam clear with the gate open (6 s)"));
   gateServo.write(SERVO_CONTINUOUS ? SERVO_SPEED_OPEN : SERVO_OPEN_ANGLE);
-  measureBeam(SERVO_MOVE_MS, moveLow, moveHigh);       // while the servo turns
+  measureBeam(servoMoveMs, moveLow, moveHigh);         // while the servo turns
   if (SERVO_CONTINUOUS) gateServo.write(SERVO_STOP);
   measureBeam(500, settleLow, settleHigh);             // the half second the main program ignores
   if (settleLow < moveLow) moveLow = settleLow;
   if (settleHigh > moveHigh) moveHigh = settleHigh;
   measureBeam(5000, openLow, openHigh);
 
-  Serial.println(F("LIGHT TEST 3/3: drop 5 slips through the slot, one at a time, along the whole slot (30 s)"));
+  Serial.println(F("LIGHT TEST 3/3: drop 5 slips through the slot, one at a time, along the whole slot (20 s)"));
   int detected = 0;
   int peak = 0;
   int lowestPeak = 1023;
   bool blocked = false;
   String peaks = "";
   unsigned long start = millis();
-  while (millis() - start < 30000) {
+  while (millis() - start < 20000) {
     int ao = analogRead(BOX_LDR_PIN);
     if (!blocked && ao > BEAM_BLOCKED_LEVEL) {        // beam cut: a slip is passing
       blocked = true;
@@ -278,6 +286,6 @@ void moveGate(bool open) {
     return;
   }
   gateServo.write(open ? SERVO_SPEED_OPEN : SERVO_SPEED_CLOSE);
-  delay(SERVO_MOVE_MS);
+  delay(servoMoveMs);
   gateServo.write(SERVO_STOP);
 }
