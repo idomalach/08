@@ -61,8 +61,8 @@
 #define SERVO_OPEN_ANGLE    90
 
 #define PRINT_PERIOD_MS     500
-#define BEAM_BLOCKED_LEVEL  615   // same threshold as in ballot_station_hw
-#define BEAM_REARM_LEVEL    600   // a new slip is counted only after the reading fell below this
+#define BEAM_BLOCKED_LEVEL  570   // same threshold as in ballot_station_hw
+#define BUMP_ABOVE_OPEN     15    // the light test also lists every bump this far above the open-gate level
 
 unsigned long servoMoveMs = SERVO_MOVE_MS;   // gate turn time, can be changed with the s command
 int ldrPeak = 0;   // highest AO since the last line (on the kit module darker = higher)
@@ -240,28 +240,40 @@ void runLightTest() {
   measureBeam(5000, openLow, openHigh);
 
   Serial.println(F("LIGHT TEST 3/3: drop 5 slips through the slot, one at a time, along the whole slot (20 s)"));
+  // Every bump above the open-gate level is listed, also the ones too weak for the
+  // threshold, so the threshold can be calibrated from the slips that were missed.
+  int bumpLevel = openHigh + BUMP_ABOVE_OPEN;
+  int rearmLevel = openHigh + BUMP_ABOVE_OPEN / 2;
+  int bumps = 0;
   int detected = 0;
   int peak = 0;
   int lowestPeak = 1023;
-  bool blocked = false;
+  bool inBump = false;
   String peaks = "";
   unsigned long start = millis();
   while (millis() - start < 20000) {
     int ao = analogRead(BOX_LDR_PIN);
-    if (!blocked && ao > BEAM_BLOCKED_LEVEL) {        // beam cut: a slip is passing
-      blocked = true;
-      detected++;
+    if (!inBump && ao > bumpLevel) {                  // the beam is dimming: something is passing
+      inBump = true;
       peak = ao;
-    } else if (blocked) {
+    } else if (inBump) {
       if (ao > peak) peak = ao;
-      if (ao < BEAM_REARM_LEVEL) {                    // beam clear again: ready for the next slip
-        blocked = false;
+      if (ao < rearmLevel) {                          // clear again: close this bump
+        inBump = false;
+        bumps++;
+        if (peak > BEAM_BLOCKED_LEVEL) {
+          detected++;
+          if (peak < lowestPeak) lowestPeak = peak;
+        }
         peaks += String(peak) + " ";
-        if (peak < lowestPeak) lowestPeak = peak;
       }
     }
   }
-  if (blocked) peaks += String(peak) + " (still blocked) ";
+  if (inBump) {
+    bumps++;
+    if (peak > BEAM_BLOCKED_LEVEL) detected++;
+    peaks += String(peak) + " (still blocked) ";
+  }
   moveGate(false);
   Serial.println(F("Gate closed"));
 
@@ -273,9 +285,13 @@ void runLightTest() {
   Serial.print(moveLow);   Serial.print(F("-")); Serial.print(moveHigh);
   Serial.print(F(" | gap (weakest slip - open) "));
   Serial.print(detected > 0 ? lowestPeak - openHigh : 0);
-  Serial.print(F(" | slips detected "));
+  Serial.print(F(" | bumps "));
+  Serial.print(bumps);
+  Serial.print(F(" | detected above "));
+  Serial.print(BEAM_BLOCKED_LEVEL);
+  Serial.print(F(": "));
   Serial.print(detected);
-  Serial.print(F(" | peaks "));
+  Serial.print(F(" | all bump peaks "));
   Serial.println(peaks);
 }
 
