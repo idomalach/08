@@ -1,0 +1,40 @@
+VAR_GLOBAL	Start_Btn	Bit		X7		start day button
+VAR_GLOBAL	Emergency	Bit		X11		emergency switch
+VAR_GLOBAL	Fill_Btn	Bit		X1		fill button
+VAR_GLOBAL	Pack_Btn	Bit		X2		pack button
+VAR_GLOBAL	Bottle_Sensor	Bit		X0		bottle sensor
+VAR_GLOBAL	Day_Lamp	Bit		Y7		work day lamp
+VAR_GLOBAL	Fill_Lamp_1	Bit		Y1		fill lamp 1
+VAR_GLOBAL	Fill_Lamp_2	Bit		Y2		fill lamp 2
+VAR_GLOBAL	Pack_Lamp	Bit		Y3		pack lamp
+VAR_GLOBAL	Stock_Selector	Word[Signed]		D8280		stock selector [L]
+VAR_GLOBAL	Pack_Display	Word[Signed]		D8282		packs display
+VAR_GLOBAL	Initial_Stock	FLOAT (Single Precision)		D1100		initial stock [L]
+VAR_GLOBAL	Current_Stock	FLOAT (Single Precision)		D1110		current stock [L]
+VAR_GLOBAL	Packs_Done	FLOAT (Single Precision)		D1120		packs completed
+VAR_GLOBAL	Bottles_In_Pack	Word[Signed]		CN1		bottles in current pack
+VAR_GLOBAL	Day_Active	Bit		M0		work day active
+VAR_GLOBAL	Filling	Bit		M1		filling stage
+VAR_GLOBAL	Wait_Pack	Bit		M2		waiting for pack button
+VAR_GLOBAL	Packing	Bit		M3		packing stage
+VAR_GLOBAL	Start_Pulse	Bit		M10		pulse: new day
+VAR_GLOBAL	Fill_Request	Bit		M11		pulse: fill request
+VAR_GLOBAL	Stock_OK	Bit		M12		stock >= 4 L
+VAR_GLOBAL	Fill_Start	Bit		M13		pulse: start fill
+VAR_GLOBAL	No_Juice	Bit		M14		pulse: not enough juice
+VAR_GLOBAL	Pack_Done	Bit		M15		pulse: 4th bottle
+VAR_GLOBAL	Pack_Start	Bit		M16		pulse: start packing
+VAR_GLOBAL	Fill_Timer	Bit		TC0		fill timer coil
+VAR_GLOBAL	Fill_Time_Up	Bit		TS0		3 s passed
+VAR_GLOBAL	Blink_A	Bit		TC1		blink timer A coil
+VAR_GLOBAL	Blink_A_Up	Bit		TS1		blink A done
+VAR_GLOBAL	Blink_B	Bit		TC2		blink timer B coil
+VAR_GLOBAL	Blink_B_Up	Bit		TS2		blink B done
+VAR_GLOBAL	Bottle_Counter	Bit		CC1		bottle counter coil
+VAR_GLOBAL	Pack_Full	Bit		CS1		counter reached 4
+VAR_GLOBAL_CONSTANT	FILL_TIME	Word[Signed]	30			3 s = 30 x 100 ms
+VAR_GLOBAL_CONSTANT	HALF_SEC	Word[Signed]	5			0.5 s = 5 x 100 ms
+VAR_GLOBAL_CONSTANT	BOTTLES_PER_PACK	Word[Signed]	4			bottles per pack
+VAR_GLOBAL_CONSTANT	FOUR_LITERS	FLOAT (Single Precision)	4.0			juice per cycle [L]
+VAR_GLOBAL_CONSTANT	ONE_PACK	FLOAT (Single Precision)	1.0			one pack
+VAR_GLOBAL_CONSTANT	ZERO_REAL	FLOAT (Single Precision)	0.0			zero
