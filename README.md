@@ -34,8 +34,9 @@
 
 | קובץ | מה יש בו |
 |---|---|
+| `PLC_GROUP_08.gxw` | קובץ הפרויקט של GX Works2 |
 | `Readme.PDF` | הוראות למפעיל |
 | `lab_prep/lab_typing_guide.pdf` | התוכנית בצורה שמקלידים ב-GX Works2: הגדרות הפרויקט, 40 התוויות, 26 הבלוקים, והבדיקות עם הערכים הצפויים |
 | `lab_prep/labels_Global1.txt` | התוויות להדבקה בטבלה Global1 |
 
-קובץ הפרויקט של GX Works2 (`PLC_GROUP_08`) נוצר במעבדה ב-27.12 ויתווסף לכאן. הדוח מוגש ב-Moodle (`PLC_GROUP_08.pdf`).
+הדוח מוגש ב-Moodle (`PLC_GROUP_08.pdf`).
